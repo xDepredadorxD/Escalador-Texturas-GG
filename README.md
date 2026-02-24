@@ -35,7 +35,7 @@ Si tienes problemas para que el programa detecte tu tarjeta gráfica RTX:
 
 ### Modo Individual:
 1. Carga una IMG con canal Alpha.
-2. Carga una IMG de destino o usa el botón **"Escalar y Aplicar Máscara"**.
+2. Carga una IMG de destino o usa el botón **"Escalar y Aplicar Máscara"**, la primera generacion demora.
 3. Usa el **Visor de Comparación** para verificar los bordes y la calidad.
 4. Guarda el resultado final en formato PNG o WebP.
 
