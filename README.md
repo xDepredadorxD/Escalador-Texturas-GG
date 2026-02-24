@@ -22,7 +22,7 @@ Herramienta diseñada para mejorar texturas e imágenes conservando perfectament
 2. **Configuración Automática**: Ejecuta `setup_env.bat` para crear el entorno virtual e instalar las dependencias básicas.
 3. **Modelos**: Coloca tus modelos de IA (.pth, .safetensors) en la carpeta `MODELS`.
    puedes descargar modelos [Descarga Modelos](https://openmodeldb.info/)
-5. **Ejecución**: Usa `run_app.bat` para iniciar el programa.
+5. **Ejecución**: Usa `run_app.bat` para iniciar el programa, demora en abrir la primera vez, ten paciencia.
 
 ## 🔧 Solución de Problemas (CUDA/GPU)
 
