@@ -1,0 +1,9 @@
+Pillow
+numpy
+torch
+spandrel
+packaging
+safetensors
+torchvision
+
+
