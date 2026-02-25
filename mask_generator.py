@@ -34,7 +34,8 @@ class MaskGenerator:
         self.is_dragging_slider = False
         self.is_panning = False
         self.is_interacting = False  # Nueva bandera para optimización
-        
+        self.current_model = None    # Cache del modelo IA
+        self.current_model_name = ""
         # Temp dir for comparison
         self.temp_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "temp_viewer")
         if not os.path.exists(self.temp_dir):
@@ -421,6 +422,12 @@ class MaskGenerator:
                         # Post-proceso tensor
                         output_tensor = output_tensor.squeeze(0).cpu().clamp(0, 1).permute(1, 2, 0).numpy()
                         enhanced_img = Image.fromarray((output_tensor * 255).astype(np.uint8))
+                        
+                        # Limpiar memoria por cada imagen
+                        del img_tensor
+                        del output_tensor
+                        if self.device_type == "cuda":
+                            torch.cuda.empty_cache()
                     
                     # 4. Aplicar Máscara a la imagen mejorada
                     if enhanced_img:
@@ -575,29 +582,39 @@ class MaskGenerator:
         model_path = os.path.join(self.models_dir, model_name)
         
         try:
-            # Mostrar indicador de carga (opcional, por ahora solo consola)
-            print(f"Cargando modelo: {model_name}...")
+            # Limpiar memoria antes de empezar
+            if self.device_type == "cuda":
+                torch.cuda.empty_cache()
+                
+            print(f"Cargando/Preparando modelo: {model_name}...")
             
-            # Cargar modelo con spandrel
-            loader = ModelLoader()
-            model = loader.load_from_file(model_path)
-            model.to(self.device)
-            model.eval()
+            # Cargar modelo solo si es diferente al actual
+            if self.current_model_name != model_name:
+                loader = ModelLoader()
+                self.current_model = loader.load_from_file(model_path)
+                self.current_model.to(self.device)
+                self.current_model.eval()
+                self.current_model_name = model_name
             
             # Preparar IMG (quitar alpha para el escalado si el modelo no lo soporta)
-            # La mayoría de modelos ESRGAN esperan RGB
             img_rgb = self.original_img.convert('RGB')
             img_tensor = torch.from_numpy(np.array(img_rgb)).permute(2, 0, 1).float() / 255.0
             img_tensor = img_tensor.unsqueeze(0).to(self.device)
             
             print(f"Escalando IMG...")
             with torch.no_grad():
-                output_tensor = model(img_tensor)
+                output_tensor = self.current_model(img_tensor)
             
             # Convertir de vuelta a PIL
             output_tensor = output_tensor.squeeze(0).cpu().clamp(0, 1).permute(1, 2, 0).numpy()
             output_img = Image.fromarray((output_tensor * 255).astype(np.uint8))
             
+            # Limpiar tensores explícitamente
+            del img_tensor
+            del output_tensor
+            if self.device_type == "cuda":
+                torch.cuda.empty_cache()
+                
             # Actualizar IMG destino
             self.target_img = output_img.convert('RGBA')
             self.display_image(self.canvas_target, self.target_img, 'target')
@@ -606,6 +623,12 @@ class MaskGenerator:
             print("Aplicando máscara automáticamente...")
             self.apply_mask()
             
+        except torch.cuda.OutOfMemoryError:
+            if self.device_type == "cuda":
+                torch.cuda.empty_cache()
+            messagebox.showerror("Error de Memoria (OOM)", 
+                "Tu tarjeta gráfica se ha quedado sin memoria para procesar esta IMG con un modelo x4.\n\n"
+                "Sugerencias:\n- Cierra otros programas que usen la GPU.\n- Usa un modelo x2.\n- Reduce el tamaño de la IMG original.")
         except Exception as e:
             messagebox.showerror("Error", f"Error durante el escalado:\n{str(e)}")
             import traceback
