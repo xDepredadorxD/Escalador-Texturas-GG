@@ -3,6 +3,9 @@ Herramienta diseñada para mejorar texturas e imágenes conservando perfectament
 
 # Generador y Aplicador de Máscaras - IA Upscale & Compare
 
+<img width="1586" height="846" alt="image" src="https://github.com/user-attachments/assets/6e62cdfb-7f0a-4032-9cf3-a533d3a4abd4" />
+
+
 ## 🚀 Características Principales
 
 - **Preservación de Transparencia**: Aplica máscaras de alta calidad (LANCZOS) de las imágenes originales a los resultados reescalados por IA.
